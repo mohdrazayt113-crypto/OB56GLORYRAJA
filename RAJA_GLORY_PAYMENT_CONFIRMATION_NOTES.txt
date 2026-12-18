@@ -1,0 +1,7 @@
+Payment confirmation patch:
+- Uses authenticated FamGateway verify-order response data.is_paid as authoritative confirmation.
+- Does not require public checkout-status and verify-order to both report paid simultaneously.
+- Keeps amount validation and one-time credit protection.
+- Adds safe status diagnostics to server logs without logging API keys.
+- Deploy and restart server. Existing pending orders can be checked again.
+- No live transaction test was possible in this environment.

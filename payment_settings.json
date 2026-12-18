@@ -1,0 +1,15 @@
+{
+  "base_url": "https://famgateway.in/api",
+  "api_key": "fam_8cb1cb4cdfd0f16537a4842276eb93a27b58b9da",
+  "merchant_gmail": "mdrgaming883@gmail.com/xdtb qtlw voei yxfl",
+  "merchant_upi_id": "mdrazaali@fam",
+  "prices": {
+    "1": 35.0,
+    "4": 135.0,
+    "8": 275.0,
+    "16": 550.0,
+    "32": 1099.0,
+    "64": 1999.0
+  },
+  "enabled": true
+}

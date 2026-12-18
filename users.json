@@ -1,0 +1,16 @@
+{
+  "admin": {
+    "password": "5432729c34eab55e55744d6f8db7a19b15c0f73bbf432fe85fedf1464ff209ff",
+    "is_admin": true,
+    "credits": 999999,
+    "guilds": [],
+    "created": 1797606825.7582216
+  },
+  "brraja11": {
+    "password": "95ca2c58a7797cdc1be4e0ac08eecc2c0a92bb6210da9650154ae1dd540fcf0e",
+    "is_admin": false,
+    "credits": 0,
+    "guilds": [],
+    "created": 1797606825.829482
+  }
+}
