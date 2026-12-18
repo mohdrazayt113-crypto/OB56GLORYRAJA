@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050811">
+<title>STAR GLORY • Live Indexer & Control Center</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+<style>
+:root{
+  --bg:#050811;--s1:#0b1120;--s2:#10182b;--s3:#16223d;
+  --line:rgba(0,200,255,.12);--line2:rgba(0,200,255,.24);
+  --text:#f0f6ff;--dim:#94a3b8;--muted:#64748b;
+  --gold:#00c8ff;--fire2:#38bdf8;--green:#22c55e;--cyan:#3b82f6;--amber:#facc15;--red:#ff5c77;
+  --head:'Orbitron',Inter,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;--r-m:11px;--r-l:15px
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;min-width:0}
+html{color-scheme:dark;overflow-x:hidden;font-size:13px}
+body{min-height:100vh;background:var(--bg);color:var(--text);font-size:12.5px;line-height:1.4;overflow-x:hidden;
+  background-image:radial-gradient(50rem 25rem at 85% -10%,rgba(0,200,255,.11),transparent 60%),radial-gradient(45rem 25rem at -10% 100%,rgba(59,130,246,.1),transparent 60%);background-attachment:fixed}
+button,input,a{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
+.wrap{max-width:1120px;margin:0 auto;padding:0 max(12px,env(safe-area-inset-right)) 44px max(12px,env(safe-area-inset-left))}
+
+.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:9px 0;margin-bottom:14px;background:rgba(5,8,17,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{width:34px;height:34px;border-radius:9px;overflow:hidden;flex:none;background:#070c18;border:1px solid var(--line2)}
+.logo img{width:100%;height:100%;object-fit:contain;display:block}
+.brand-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.brand h1{font:900 14.5px/1 var(--head);letter-spacing:.5px}
+.brand h1 span{color:var(--gold)}
+.brand p{color:var(--muted);font-size:11px;margin-top:2px}
+.live-pill{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:99px;background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.3);color:var(--green);font-size:10px;font-weight:700}
+.live-pill i{width:5px;height:5px;border-radius:50%;background:currentColor}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:7px 11px;border-radius:8px;background:var(--s2);border:1px solid var(--line2);font-size:11.5px;font-weight:600;text-decoration:none}
+.btn:hover{background:var(--s3);border-color:var(--gold)}
+.btn.primary{background:linear-gradient(120deg,var(--gold),var(--cyan));color:#030812;border:0;font-weight:800}
+.btn.danger{color:var(--red);border-color:rgba(255,92,119,.3);background:rgba(255,92,119,.08)}
+.btn.small{padding:5px 9px;font-size:10.5px;border-radius:7px}
+
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.stat{padding:12px 14px;border-radius:var(--r-l);background:var(--s1);border:1px solid var(--line)}
+.stat .label{font-size:11px;color:var(--dim);font-weight:600}
+.stat .value{font:900 clamp(18px,2.8vw,24px)/1.1 var(--head);margin-top:5px;font-variant-numeric:tabular-nums}
+.stat .value.gold{color:var(--fire2)}.stat .value.green{color:var(--green)}.stat .value.cyan{color:var(--gold)}
+.stat .hint{font-size:10.5px;color:var(--muted);margin-top:4px}
+
+.guild-analytics{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;margin-bottom:12px}
+.content{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(270px,.95fr);gap:12px}
+.panel{min-width:0;padding:14px;border-radius:var(--r-l);background:var(--s1);border:1px solid var(--line);overflow:hidden}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.panel-head h2{display:flex;align-items:center;gap:7px;font:800 13.5px var(--head);letter-spacing:.3px}
+.panel-head h2 i{color:var(--gold)}
+.empty{padding:20px 10px;text-align:center;color:var(--muted);border:1px dashed var(--line2);border-radius:var(--r-m);font-size:11.5px}
+
+.guild-indexer-list{display:grid;gap:8px}
+.gi-card{padding:11px;border-radius:var(--r-m);background:var(--bg);border:1px solid var(--line)}
+.gi-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap}
+.gi-left{display:flex;align-items:center;gap:9px;min-width:0}
+.gi-av{position:relative;width:38px;height:38px;border-radius:10px;overflow:hidden;flex:none;border:1.5px solid var(--gold);background:#070c18}
+.gi-av img{width:100%;height:100%;object-fit:contain;display:block}
+.gi-av span{position:absolute;inset:auto 0 0 0;text-align:center;font-size:8px;font-weight:800;background:rgba(5,8,17,.88);color:var(--fire2);padding:1px 0}
+.gi-name{font:800 13.5px/1.2 var(--head);overflow-wrap:anywhere}
+.gi-id{font:600 10px var(--mono);color:var(--fire2);margin-top:2px}
+.gi-meta{font-size:10.5px;color:var(--muted);margin-top:1px}
+.gi-right{text-align:right}
+.gi-glory-lbl{font-size:10px;color:var(--muted)}
+.gi-glory-val{font:900 18px/1.1 var(--head);color:var(--fire2);font-variant-numeric:tabular-nums}
+.gi-glory-sub{font-size:10.5px;color:var(--green);font-weight:600}
+.gi-nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:9px;border-radius:9px;background:var(--s1);border:1px solid var(--line)}
+.gi-num{padding:7px 9px;min-width:0}.gi-num+.gi-num{border-left:1px solid var(--line)}
+.gi-num .k{font-size:10px;color:var(--muted)}
+.gi-num .v{font-weight:800;font-size:12px;margin-top:2px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+
+.chart-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:9px}
+.ckpi{padding:8px 9px;border-radius:9px;background:var(--bg);border:1px solid var(--line)}
+.ckpi .l{font-size:10px;color:var(--muted)}.ckpi .v{font-weight:800;font-size:13px;margin-top:2px;font-variant-numeric:tabular-nums}
+.ckpi .v.up{color:var(--green)}.ckpi .v.gold{color:var(--fire2)}
+.cbars{display:grid;gap:7px;margin-bottom:10px}
+.cbar-row{display:grid;grid-template-columns:80px minmax(0,1fr) 70px;align-items:center;gap:8px;font-size:11px}
+.cbar-row .lbl{color:var(--dim)}.cbar-row .val{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.cbar-track{height:6px;border-radius:99px;background:var(--bg);overflow:hidden}
+.cbar-fill{height:100%;border-radius:inherit}
+.chart-svg-box{padding:8px 10px 4px;border-radius:9px;background:var(--bg)}
+.chart-svg-box svg{width:100%;height:86px;display:block}
+.chart-foot{display:flex;justify-content:space-between;gap:6px;font-size:9.5px;color:var(--muted);margin-top:3px}
+
+.filters{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.ftab{padding:5px 10px;border-radius:99px;border:1px solid var(--line2);color:var(--dim);font-size:11px;font-weight:600;white-space:nowrap}
+.ftab.active{background:var(--gold);color:#030812;border-color:var(--gold);font-weight:700}
+.search{width:min(190px,100%);height:30px;padding:0 10px;border-radius:8px;background:var(--bg);border:1px solid var(--line2);color:var(--text);outline:none;font-size:11.5px}
+
+.account-list{display:grid;gap:8px}
+.account{padding:11px;border-radius:var(--r-m);background:var(--bg);border:1px solid var(--line)}
+.acc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.acc-name{font:800 13px/1.2 var(--head);overflow-wrap:anywhere}
+.acc-sub{font:600 10px var(--mono);color:var(--fire2);margin-top:2px}
+.acc-id{font-size:10.5px;color:var(--muted);margin-top:1px;overflow-wrap:anywhere}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:99px;background:rgba(34,197,94,.12);color:var(--green);border:1px solid rgba(34,197,94,.3);font-size:10px;font-weight:700;white-space:nowrap}
+.pill.match{background:rgba(0,200,255,.14);color:var(--fire2);border-color:rgba(0,200,255,.35)}
+.pill.warn{background:rgba(250,204,21,.12);color:var(--amber);border-color:rgba(250,204,21,.32)}
+.pill.off{background:rgba(255,92,119,.12);color:var(--red);border-color:rgba(255,92,119,.32)}
+.dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+.acc-stats{display:flex;flex-wrap:wrap;gap:4px 12px;color:var(--muted);font-size:11px;margin:8px 0}
+.acc-stats b{color:var(--text);font-variant-numeric:tabular-nums}
+.bar{height:4px;border-radius:99px;background:var(--s2);overflow:hidden}
+.bar span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--gold),var(--cyan))}
+.acc-actions{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
+
+.logs{display:grid;gap:2px;max-height:540px;overflow:auto;padding-right:3px}
+.log{display:grid;grid-template-columns:54px 1fr;gap:6px;padding:5px 7px;border-radius:6px;font:10.5px/1.4 var(--mono);overflow-wrap:anywhere}
+.log:hover{background:var(--s2)}
+.log time{font-size:9.5px;color:var(--muted)}
+.log.info{color:var(--dim)}.log.success{color:var(--green)}.log.warning{color:var(--amber)}.log.error{color:var(--red)}
+
+.overlay{position:fixed;inset:0;z-index:50;display:none;place-items:center;padding:12px;background:rgba(5,8,17,.84);backdrop-filter:blur(8px)}
+.overlay.show,.overlay.open{display:grid}
+.dialog{width:min(360px,100%);padding:18px;border-radius:var(--r-l);background:var(--s2);border:1px solid var(--line2);box-shadow:0 24px 65px rgba(0,0,0,.7)}
+.dialog h3{display:flex;align-items:center;gap:7px;margin:0 0 10px;font:800 14.5px var(--head)}
+.field{display:grid;gap:5px;margin:10px 0}
+.field label{font-size:11px;color:var(--dim);font-weight:600}
+.field input{width:100%;height:38px;padding:0 11px;border-radius:9px;background:var(--bg);border:1px solid var(--line2);color:var(--text);outline:none;font-size:13px}
+.dialog-actions{display:flex;justify-content:flex-end;gap:7px;margin-top:14px}
+.toasts{position:fixed;top:56px;right:12px;left:12px;z-index:90;display:flex;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:none}
+.toast{pointer-events:auto;padding:9px 13px;border-radius:10px;background:var(--s3);border:1px solid var(--line2);border-left:3px solid var(--gold);font-size:12px;font-weight:600}
+.toast.success{border-left-color:var(--green)}.toast.error{border-left-color:var(--red)}
+
+@media(max-width:940px){.guild-analytics,.content{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){
+  .top{position:static;backdrop-filter:none}
+  .actions{width:100%;display:grid;grid-template-columns:1fr 1fr}.actions .btn:last-child{grid-column:1/-1}
+  .panel{padding:12px;border-radius:14px}
+  .gi-nums{grid-template-columns:repeat(2,minmax(0,1fr))}.gi-num:nth-child(3){border-left:0}.gi-num:nth-child(n+3){border-top:1px solid var(--line)}
+  .gi-right{text-align:left}
+  .chart-kpis{grid-template-columns:1fr}.cbar-row{grid-template-columns:68px minmax(0,1fr) 58px}
+  .filters{width:100%;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}.search{min-width:120px}
+}
+@media(max-width:380px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo"><img src="../assets/guild-emblem.png?v=3" alt=""></div>
+      <div>
+        <div class="brand-row"><h1>STAR <span>GLORY INDEXER</span></h1><span class="live-pill"><i></i>Live</span></div>
+        <p>Live clan telemetry, weekly glory growth chart &amp; bot match indexer</p>
+      </div>
+    </div>
+    <div class="actions">
+      <a class="btn" href="/dashboard"><i class="fa-solid fa-shield-halved"></i>Guild Panel</a>
+      <button class="btn" id="pause-all"><i class="fa-solid fa-pause"></i>Pause all</button>
+      <button class="btn" id="refresh"><i class="fa-solid fa-rotate"></i><span id="refresh-label">Refresh</span></button>
+      <button class="btn primary" id="add-account"><i class="fa-solid fa-plus"></i>Add account</button>
+    </div>
+  </header>
+
+  <section class="grid" aria-label="Overview">
+    <article class="stat"><div class="label">Online / Bots</div><div class="value" id="s-accounts">—</div><div class="hint" id="s-online-hint">Loading workers…</div></article>
+    <article class="stat"><div class="label">Matches Done</div><div class="value green" id="s-matches">—</div><div class="hint" id="s-started-hint">Started: 0</div></article>
+    <article class="stat"><div class="label">Active UDP Matches</div><div class="value cyan" id="s-active">—</div><div class="hint">Parallel slots running</div></article>
+    <article class="stat"><div class="label">Glory &amp; Weekly Gain</div><div class="value gold" id="s-exp">—</div><div class="hint" id="s-rate">Loading stats…</div></article>
+  </section>
+
+  <section class="guild-analytics">
+    <div class="panel">
+      <div class="panel-head"><h2><i class="fa-solid fa-trophy"></i>Guild Indexer</h2><span style="font-size:11px;color:var(--dim)" id="g-count-lbl">0 Guilds</span></div>
+      <div class="guild-indexer-list" id="guild-indexer-list"><div class="empty">Waiting for active guild data…</div></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2><i class="fa-solid fa-chart-area"></i>Weekly Glory Growth</h2><span style="font-size:11px;color:var(--green);font-weight:600" id="chart-live-tag">Live sync</span></div>
+      <div id="glory-chart-panel"><div class="empty">Collecting clan baseline &amp; weekly glory curve…</div></div>
+    </div>
+  </section>
+
+  <main class="content">
+    <section class="panel">
+      <div class="panel-head">
+        <h2><i class="fa-solid fa-robot"></i>Bot Accounts</h2>
+        <div class="filters">
+          <button class="ftab active" data-filter="all">All</button>
+          <button class="ftab" data-filter="match">In Match</button>
+          <button class="ftab" data-filter="search">Searching</button>
+          <button class="ftab" data-filter="paused">Paused</button>
+          <input class="search" id="search" placeholder="Search name / guild / UID">
+        </div>
+      </div>
+      <div class="account-list" id="accounts"><div class="empty">Loading account data…</div></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2><i class="fa-solid fa-terminal"></i>Live Activity Log</h2>
+        <div class="filters">
+          <button class="ftab active" data-lfilter="all">All</button>
+          <button class="ftab" data-lfilter="success">OK</button>
+          <button class="ftab" data-lfilter="warning">Warn</button>
+          <button class="ftab" data-lfilter="error">Err</button>
+          <input class="search" id="log-search" style="width:120px" placeholder="Filter logs">
+          <button class="btn small" id="clear-logs">Clear</button>
+        </div>
+      </div>
+      <div class="logs" id="logs"><div class="empty">Loading activity…</div></div>
+    </section>
+  </main>
+</div>
+
+<div class="overlay" id="overlay">
+  <form class="dialog" id="account-form">
+    <h3><i class="fa-solid fa-user-plus" style="color:var(--gold)"></i>Add Bot Account</h3>
+    <div class="field"><label for="uid">Account UID</label><input id="uid" autocomplete="off" required></div>
+    <div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="off" required></div>
+    <div class="dialog-actions"><button class="btn" type="button" id="cancel">Cancel</button><button class="btn primary" type="submit">Add Bot</button></div>
+  </form>
+</div>
+
+<div class="overlay" id="confirm-overlay">
+  <div class="dialog">
+    <h3><i class="fa-solid fa-trash-can" style="color:var(--red)"></i>Remove Account</h3>
+    <div id="confirm-msg" style="font-size:12px;color:var(--dim);line-height:1.5"></div>
+    <div class="dialog-actions">
+      <button class="btn" type="button" id="confirm-no">Cancel</button>
+      <button class="btn danger" type="button" id="confirm-yes">Remove</button>
+    </div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+let allAccounts = [], allTeams = [], clanMap = {}, allPaused = false, activeFilter = "all", activeLogFilter = "all", lastLogsRaw = [], clientHistoryFallback = [], _indexLoading = false;
+
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));}
+function toast(msg,type="success"){const n=document.createElement("div");n.className="toast "+type;n.textContent=msg;$("toasts").appendChild(n);setTimeout(()=>n.remove(),3200);}
+async function request(url,options={}){const r=await fetch(url,options);let d;try{d=await r.json()}catch{throw Error("Unreadable server response")};if(!r.ok)throw Error(d.error||"Request failed");return d;}
+
+function getAccountGuildInfo(a){
+  const uid = String(a.uid || ""), auth = String(a.auth_uid || "");
+  for (const t of allTeams) {
+    const ids = new Set([...(t.uids||[]).map(String), ...(t.account_ids||[]).map(String)]);
+    if (ids.has(uid) || (auth && ids.has(auth)) || (a.clan_id && String(a.clan_id) === String(t.clan_id))) {
+      return { clanId: String(t.clan_id || a.clan_id || ""), clanName: (t.clan_info && t.clan_info.clan_name) || t.clan_name || (a.clan_id ? `Guild ${a.clan_id}` : "Solo / Unassigned") };
+    }
+  }
+  const cid = String(a.clan_id || ""), cObj = cid ? clanMap[cid] : null;
+  return { clanId: cid, clanName: (cObj && cObj.clan_name) || (cid ? `Guild ${cid}` : "Standalone Bot") };
+}
+
+function patchHtml(el, nextHtml){ if(!el || el._lastHtml === nextHtml) return; el._lastHtml = nextHtml; el.innerHTML = nextHtml; }
+
+function renderGuildIndexer(){
+  const byClan = new Map();
+  allTeams.forEach(t => { const cid = String(t.clan_id || t.guild_id || ""); if(!cid) return; if(!byClan.has(cid)) byClan.set(cid, []); byClan.get(cid).push(t); });
+  Object.keys(clanMap).forEach(cid => { if(!byClan.has(cid)) byClan.set(cid, []); });
+  $("g-count-lbl").textContent = `${byClan.size} Guild${byClan.size===1?"":"s"}`;
+  if(byClan.size === 0){ patchHtml($("guild-indexer-list"), `<div class="empty">No guild connected yet — launch one from Guild Panel.</div>`); renderWeeklyChart(null, 0, 0); return; }
+
+  let primaryClan = null, totalGroupGlory = 0, totalMatchesAll = 0, html = "";
+  byClan.forEach((teams, cid) => {
+    const first = teams[0] || {}, cInfo = clanMap[cid] || first.clan_info || {};
+    const name = cInfo.clan_name || first.clan_name || `Guild ${cid}`;
+    const region = String(cInfo.region || first.region || "BD").toUpperCase();
+    const lv = Number(cInfo.level || 1), members = Number(cInfo.member_count || 0), cap = Number(cInfo.capacity || 55), captain = cInfo.captain_uid || "—";
+    const totalG = Number(cInfo.total_glory || 0), weeklyG = Number(cInfo.weekly_glory || 0), initW = Number(cInfo.initial_weekly_glory || 0);
+    const gainW = Number(cInfo.weekly_gained || Math.max(0, weeklyG - initW));
+    const grpGlory = teams.reduce((s,t)=>s+Number(t.group_glory||0), 0);
+    const grpMatches = teams.reduce((s,t)=>s+Number(t.matches_played||0), 0);
+    const grpActive = teams.reduce((s,t)=>s+Number(t.active_matches||0), 0);
+    const aliveBots = teams.reduce((s,t)=>s+Number(t.alive_bots||0), 0);
+    const totBots = teams.reduce((s,t)=>s+Number(t.count||0), 0);
+    totalGroupGlory += grpGlory; totalMatchesAll += grpMatches;
+    if(!primaryClan) primaryClan = { cid, cInfo, grpGlory, grpMatches, grpActive };
+
+    html += `
+    <div class="gi-card">
+      <div class="gi-top">
+        <div class="gi-left">
+          <div class="gi-av"><img src="../assets/guild-emblem.png?v=3" alt=""><span>LV.${lv}</span></div>
+          <div style="min-width:0"><div class="gi-name">${esc(name)}</div><div class="gi-id">Guild ID: ${esc(cid)}</div><div class="gi-meta">${esc(region)} · ${teams.length} Squad${teams.length===1?"":"s"} · Captain ${esc(captain)}</div></div>
+        </div>
+        <div class="gi-right"><div class="gi-glory-lbl">Weekly glory</div><div class="gi-glory-val">${weeklyG.toLocaleString()}</div><div class="gi-glory-sub">+${gainW.toLocaleString()} wk · Bots: ${grpGlory.toLocaleString()} G</div></div>
+      </div>
+      <div class="gi-nums">
+        <div class="gi-num"><div class="k">Started was</div><div class="v">${initW.toLocaleString()}</div></div>
+        <div class="gi-num"><div class="k">Total clan</div><div class="v">${totalG.toLocaleString()}</div></div>
+        <div class="gi-num"><div class="k">Members</div><div class="v">${members}/${cap}</div></div>
+        <div class="gi-num"><div class="k">Bots / UDP</div><div class="v" style="color:var(--green)">${aliveBots}/${totBots} · ${grpActive} live</div></div>
+      </div>
+    </div>`;
+  });
+  patchHtml($("guild-indexer-list"), html);
+  if(primaryClan) renderWeeklyChart(primaryClan.cInfo, totalGroupGlory, totalMatchesAll);
+}
+
+function renderWeeklyChart(cInfo, fallbackGain, totalMatchesAll){
+  const box = $("glory-chart-panel");
+  if(!cInfo){ patchHtml(box, `<div class="empty">No guild selected for weekly chart yet.</div>`); return; }
+  const initW = Number(cInfo.initial_weekly_glory || 0), curW = Number(cInfo.weekly_glory || 0);
+  const gainW = Number(cInfo.weekly_gained || Math.max(0, curW - initW));
+  const hist = Array.isArray(cInfo.history) ? cInfo.history : [];
+  const maxB = Math.max(initW, curW, gainW, 1);
+  const pInit = Math.round((initW / maxB) * 100), pNow = Math.round((curW / maxB) * 100), pGain = curW > 0 ? Math.max(4, Math.round((gainW / maxB) * 100)) : 0;
+
+  let ptsArr = hist.map(p => ({ t: p.time || "", v: Number(p.weekly_glory || p.total_glory || 0) }));
+  if(ptsArr.length < 2){
+    const nowTime = new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
+    clientHistoryFallback.push({ t: nowTime, v: curW });
+    if(clientHistoryFallback.length > 20) clientHistoryFallback = clientHistoryFallback.slice(-20);
+    ptsArr = clientHistoryFallback.length >= 2 ? clientHistoryFallback : [{t:"Start", v:initW}, {t:nowTime, v:curW}];
+  }
+  const vals = ptsArr.map(x => x.v), minV = Math.min(...vals), maxV = Math.max(...vals, minV + 1);
+  const W = 440, H = 86, PX = 8, PY = 8;
+  const coords = ptsArr.map((p, idx) => {
+    const x = PX + (idx / Math.max(1, ptsArr.length - 1)) * (W - PX * 2);
+    const y = (H - PY) - ((p.v - minV) / (maxV - minV)) * (H - PY * 2);
+    return [x.toFixed(1), y.toFixed(1)];
+  });
+  const line = coords.map((c,i)=>(i===0?"M":"L")+c[0]+" "+c[1]).join(" ");
+  const area = `${line} L ${coords[coords.length-1][0]} ${H} L ${coords[0][0]} ${H} Z`;
+
+  patchHtml(box, `
+    <div class="chart-kpis">
+      <div class="ckpi"><div class="l">Started glory (was)</div><div class="v">${initW.toLocaleString()}</div></div>
+      <div class="ckpi"><div class="l">Current weekly</div><div class="v gold">${curW.toLocaleString()}</div></div>
+      <div class="ckpi"><div class="l">This week gain</div><div class="v up">+${gainW.toLocaleString()}</div></div>
+    </div>
+    <div class="cbars">
+      <div class="cbar-row"><span class="lbl">Started was</span><div class="cbar-track"><div class="cbar-fill" style="width:${pInit}%;background:linear-gradient(90deg,#1e293b,#475569)"></div></div><span class="val">${initW.toLocaleString()}</span></div>
+      <div class="cbar-row"><span class="lbl">Current weekly</span><div class="cbar-track"><div class="cbar-fill" style="width:${pNow}%;background:linear-gradient(90deg,#00c8ff,#3b82f6)"></div></div><span class="val" style="color:var(--fire2)">${curW.toLocaleString()}</span></div>
+      <div class="cbar-row"><span class="lbl">+Weekly gain</span><div class="cbar-track"><div class="cbar-fill" style="width:${pGain}%;background:linear-gradient(90deg,#16a34a,#22c55e)"></div></div><span class="val" style="color:var(--green)">+${gainW.toLocaleString()}</span></div>
+    </div>
+    <div class="chart-svg-box">
+      <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+        <defs><linearGradient id="idx-glory-grad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#00c8ff" stop-opacity="0.35"/><stop offset="100%" stop-color="#00c8ff" stop-opacity="0.01"/></linearGradient></defs>
+        <path d="${area}" fill="url(#idx-glory-grad)"/><path d="${line}" fill="none" stroke="#00c8ff" stroke-width="2" stroke-linecap="round"/><circle cx="${coords[coords.length-1][0]}" cy="${coords[coords.length-1][1]}" r="3.5" fill="#38bdf8"/>
+      </svg>
+      <div class="chart-foot"><span>${esc(ptsArr[0].t || "Start")} (${minV.toLocaleString()})</span><span>${totalMatchesAll} matches</span><span>${esc(ptsArr[ptsArr.length-1].t || "Now")} (${maxV.toLocaleString()})</span></div>
+    </div>`);
+}
+
+function accountCard(a){
+  const uid = String(a.uid ?? a.account_id ?? ""), rawSt = String(a.status || "ONLINE").toUpperCase();
+  const paused = !!(a.is_paused || rawSt === "PAUSED"), am = Number(a.active_matches || 0), mp = Number(a.matches_played ?? a.matches ?? 0);
+  const gInfo = getAccountGuildInfo(a);
+  let pillCls = "";
+  if(paused || rawSt === "OFFLINE" || rawSt === "ERROR") pillCls = "off";
+  else if(am > 0 || rawSt.includes("IN_MATCH")) pillCls = "match";
+  else if(rawSt.includes("CONNECT") || rawSt.includes("JOIN") || rawSt.includes("IN_TEAM")) pillCls = "warn";
+  const maxM = (window.maxConcurrent !== undefined) ? Number(window.maxConcurrent) : 0;
+  const label = paused ? "Paused" : (am > 0 || rawSt.includes("IN_MATCH") ? (maxM > 0 ? `In match (${am}/${maxM})` : `In match (${am} live)`) : rawSt);
+  const lv = Number(a.level) || 1, exp = Number(a.current_exp ?? a.exp ?? 0);
+  const pct = Math.max(4, Math.min(100, Number(a.progress_pct) || ((exp % 1000) / 10) || (maxM > 0 ? (am * (100 / maxM)) : (am * 10))));
+
+  return `
+  <article class="account">
+    <div class="acc-top">
+      <div style="min-width:0">
+        <div class="acc-name">${esc(a.nickname || "Player")} · <span style="color:var(--dim);font-size:11px;font-weight:600">${esc(gInfo.clanName)}</span></div>
+        ${gInfo.clanId ? `<div class="acc-sub">Guild ID: ${esc(gInfo.clanId)}</div>` : ""}
+        <div class="acc-id">Bot UID ${esc(uid)} · ${esc(a.region || "BD")}${a.last_match_time && a.last_match_time !== "Ready" ? ` · Last ${esc(a.last_match_time)}` : ""}</div>
+      </div>
+      <span class="pill ${pillCls}"><i class="dot"></i>${esc(label)}</span>
+    </div>
+    <div class="acc-stats">
+      <span>Lv <b>${lv}</b></span><span>Glory <b>${Number(a.clan_glory || 0).toLocaleString()}</b></span><span>EXP <b>${exp.toLocaleString()}</b></span><span>Matches <b>${mp}${am > 0 ? ` (${am} live)` : ""}</b></span><span>Squad <b>${esc(a.group_id || "—")}</b></span>
+    </div>
+    <div class="bar"><span style="width:${pct}%"></span></div>
+    <div class="acc-actions">
+      <button class="btn small" data-action="pause" data-uid="${esc(uid)}">${paused ? "Resume" : "Pause"}</button>
+      <button class="btn small" data-action="refresh" data-uid="${esc(uid)}">Refresh</button>
+      <button class="btn small danger" data-action="delete" data-uid="${esc(uid)}" data-auth="${esc(a.auth_uid || "")}">Remove</button>
+    </div>
+  </article>`;
+}
+
+function renderAccounts(){
+  const q = $("search").value.trim().toLowerCase();
+  const rows = allAccounts.filter(a => {
+    const rawSt = String(a.status || "").toUpperCase(), paused = !!(a.is_paused || rawSt === "PAUSED"), am = Number(a.active_matches || 0);
+    if(activeFilter === "match" && !(am > 0 || rawSt.includes("IN_MATCH"))) return false;
+    if(activeFilter === "search" && !rawSt.includes("SEARCH")) return false;
+    if(activeFilter === "paused" && !paused) return false;
+    const g = getAccountGuildInfo(a);
+    return `${a.nickname||""} ${a.uid||""} ${a.auth_uid||""} ${g.clanName} ${g.clanId}`.toLowerCase().includes(q);
+  });
+  patchHtml($("accounts"), rows.length ? rows.map(accountCard).join("") : `<div class="empty">${allAccounts.length ? "No bots match your filter." : "No bot accounts active yet."}</div>`);
+}
+
+function renderLogs(logs){
+  if(logs !== undefined) lastLogsRaw = logs || [];
+  const lq = ($("log-search")?.value || "").trim().toLowerCase();
+  const rows = lastLogsRaw.slice(-150).reverse().filter(x => {
+    const lv = String(x.type || x.level || "info").toLowerCase();
+    if(activeLogFilter !== "all" && lv !== activeLogFilter) return false;
+    if(lq && !String(x.message || "").toLowerCase().includes(lq)) return false;
+    return true;
+  });
+  patchHtml($("logs"), rows.length ? rows.map(x => `<div class="log ${esc(x.type || x.level || "info")}"><time>${esc(x.time || "")}</time><span>${esc(x.message || "")}</span></div>`).join("") : `<div class="empty">${lastLogsRaw.length ? "No logs match filter." : "No activity yet."}</div>`);
+}
+
+async function load(){
+  if(_indexLoading) return;
+  _indexLoading = true;
+  try{
+    const [d, td] = await Promise.all([request("/api/stats"), request("/api/teams")]);
+    window.maxConcurrent = (d && d.max_concurrent_matches !== undefined) ? Number(d.max_concurrent_matches) : 0;
+    allAccounts = d.accounts || []; allTeams = (td && td.teams) ? td.teams : []; clanMap = d.clans || {};
+    const totalAccs = Number(d.total_accounts || allAccounts.length), totalOnline = Number(d.total_online || 0);
+    $("s-accounts").textContent = `${totalOnline}/${totalAccs}`;
+    $("s-online-hint").textContent = `${totalAccs} registered · ${Number(d.team_size || 0)} in squad`;
+    $("s-matches").textContent = Number(d.total_matches || 0).toLocaleString();
+    $("s-started-hint").textContent = `Started: ${Number(d.total_matches_started || 0).toLocaleString()} (${Number(d.matches_per_hour || 0)}/h)`;
+    $("s-active").textContent = Number(d.total_active_matches || 0).toLocaleString();
+    const realBotsGlory = Number(d.real_bots_glory || 0), realWkGain = Number(d.real_weekly_gained || 0);
+    $("s-exp").textContent = `${realBotsGlory.toLocaleString()} G`;
+    $("s-rate").textContent = `+${realWkGain.toLocaleString()} wk · ${Number(d.exp_per_hour || 0).toLocaleString()} EXP/h`;
+    allPaused = allAccounts.length > 0 && allAccounts.every(a => a.is_paused || String(a.status || "").toUpperCase() === "PAUSED");
+    $("pause-all").innerHTML = allPaused ? '<i class="fa-solid fa-play"></i>Resume all' : '<i class="fa-solid fa-pause"></i>Pause all';
+    renderGuildIndexer(); renderAccounts(); renderLogs(d.logs);
+  }catch(e){
+    $("s-rate").textContent = "Connection issue";
+    if(!allAccounts.length) $("accounts").innerHTML = `<div class="empty">Could not load dashboard data. ${esc(e.message)} <button class="btn small" onclick="load()">Retry</button></div>`;
+  } finally { _indexLoading = false; }
+}
+
+function idxConfirm(msg){
+  const ov = $("confirm-overlay"); $("confirm-msg").textContent = msg; ov.classList.add("open");
+  return new Promise(res => {
+    const done = v => { ov.classList.remove("open"); res(v); };
+    $("confirm-yes").onclick = () => done(true); $("confirm-no").onclick = () => done(false);
+    ov.onclick = e => { if(e.target === ov) done(false); };
+  });
+}
+
+async function act(action,uid,auth=""){
+  try{
+    if(action === "delete" && !(await idxConfirm(`Remove account ${uid} and stop its worker?`))) return;
+    const path = {pause:"/api/account/pause", refresh:"/api/account/refresh", delete:"/api/account/delete"}[action];
+    const payload = action === "delete" ? {uid, auth_uid: auth} : {uid};
+    await request(path, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload)});
+    toast(action==="delete" ? "Account removed" : action==="pause" ? "Pause state changed" : "Account refresh requested");
+    setTimeout(load, 350);
+  }catch(e){ toast(e.message, "error"); }
+}
+
+document.addEventListener("click", e => {
+  const f = e.target.closest(".ftab");
+  if(f && f.dataset.lfilter !== undefined){ f.parentElement.querySelectorAll(".ftab").forEach(x => x.classList.remove("active")); f.classList.add("active"); activeLogFilter = f.dataset.lfilter || "all"; renderLogs(); return; }
+  if(f){ f.parentElement.querySelectorAll(".ftab").forEach(x => x.classList.remove("active")); f.classList.add("active"); activeFilter = f.dataset.filter || "all"; renderAccounts(); return; }
+  const b = e.target.closest("[data-action]");
+  if(b) act(b.dataset.action, b.dataset.uid, b.dataset.auth || "");
+});
+
+$("search").addEventListener("input", renderAccounts);
+$("log-search").addEventListener("input", () => renderLogs());
+$("refresh").onclick = async () => { $("refresh-label").textContent = "Syncing…"; await load(); $("refresh-label").textContent = "Refresh"; };
+$("pause-all").onclick = async () => { try{ await request("/api/account/pause_all", {method:"POST"}); toast("Pause state updated"); load(); }catch(e){ toast(e.message,"error"); } };
+$("clear-logs").onclick = async () => { try{ await request("/api/logs/clear", {method:"POST"}); toast("Activity log cleared"); load(); }catch(e){ toast(e.message,"error"); } };
+$("add-account").onclick = () => $("overlay").classList.add("show");
+$("cancel").onclick = () => $("overlay").classList.remove("show");
+$("overlay").onclick = e => { if(e.target.id === "overlay") $("overlay").classList.remove("show"); };
+$("account-form").onsubmit = async e => {
+  e.preventDefault();
+  try{
+    await request("/api/account/add", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({uid:$("uid").value.trim(), password:$("password").value})});
+    $("overlay").classList.remove("show"); e.target.reset(); toast("Account submitted"); setTimeout(load, 500);
+  }catch(err){ toast(err.message, "error"); }
+};
+
+load();
+setInterval(()=>{ if(document.visibilityState === "visible") load(); }, 2500);
+document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState === "visible") load(); });
+</script>
+</body>
+</html>
